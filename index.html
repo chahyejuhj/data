@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>지역별 축구장 찾기</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Container -->
+    <div class="bg-white rounded-xl shadow-2xl p-8 max-w-4xl w-full">
+        <!-- Title & Description -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">⚽ 지역별 축구장 찾기</h1>
+            <p class="text-gray-500">원하는 지역을 선택하면 축구장 목록을 보여드려요.</p>
+        </header>
+
+        <!-- Region Selection -->
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button id="seoul-btn" class="region-btn bg-indigo-500 hover:bg-indigo-600 text-white font-medium py-3 px-6 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105">
+                서울
+            </button>
+            <button id="gyeonggi-btn" class="region-btn bg-indigo-500 hover:bg-indigo-600 text-white font-medium py-3 px-6 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105">
+                경기
+            </button>
+            <button id="busan-btn" class="region-btn bg-indigo-500 hover:bg-indigo-600 text-white font-medium py-3 px-6 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105">
+                부산
+            </button>
+            <button id="daegu-btn" class="region-btn bg-indigo-500 hover:bg-indigo-600 text-white font-medium py-3 px-6 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105">
+                대구
+            </button>
+        </div>
+
+        <!-- Soccer Field List & Visualization -->
+        <div id="field-list" class="bg-gray-50 p-6 rounded-lg shadow-inner border border-gray-200">
+            <h2 id="list-title" class="text-xl font-semibold text-gray-700 mb-4 text-center">지역을 선택해주세요.</h2>
+            <div id="field-items" class="space-y-4">
+                <!-- Soccer fields will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for demonstration
+        const soccerFields = {
+            seoul: [
+                { name: "서울 잠실 보조경기장", type: "인조잔디", lights: "있음", notes: "대관 가능" },
+                { name: "서울 상암월드컵 보조경기장", type: "천연잔디", lights: "있음", notes: "공식 경기장" },
+                { name: "노원구 마들스타디움", type: "인조잔디", lights: "있음", notes: "무료 이용 시간 있음" },
+                { name: "강서구 궁산 축구장", type: "인조잔디", lights: "없음", notes: "야간 사용 불가" }
+            ],
+            gyeonggi: [
+                { name: "수원월드컵경기장 보조구장", type: "천연잔디", lights: "있음", notes: "주차 시설 완비" },
+                { name: "성남 탄천종합운동장", type: "인조잔디", lights: "있음", notes: "편의시설 잘 갖춰짐" },
+                { name: "고양 어울림누리 축구장", type: "천연잔디", lights: "있음", notes: "규모가 큰 편" }
+            ],
+            busan: [
+                { name: "부산 아시아드 보조경기장", type: "인조잔디", lights: "있음", notes: "지하철역과 가까움" },
+                { name: "기장월드컵빌리지", type: "천연잔디", lights: "있음", notes: "합숙 훈련 가능" }
+            ],
+            daegu: [
+                { name: "대구스타디움 보조경기장", type: "인조잔디", lights: "있음", notes: "주차 공간 넓음" },
+                { name: "수성구민운동장 축구장", type: "천연잔디", lights: "없음", notes: "주변 경치 좋음" }
+            ]
+        };
+
+        const listTitle = document.getElementById('list-title');
+        const fieldItems = document.getElementById('field-items');
+        const regionButtons = document.querySelectorAll('.region-btn');
+
+        // Function to render the list of soccer fields
+        function renderFields(region) {
+            const fields = soccerFields[region];
+            if (!fields) {
+                listTitle.textContent = '해당 지역 데이터가 없습니다.';
+                fieldItems.innerHTML = '';
+                return;
+            }
+
+            // Update title
+            const regionName = region.charAt(0).toUpperCase() + region.slice(1);
+            listTitle.textContent = `${regionName} 지역 축구장 목록 (${fields.length}개)`;
+            
+            // Generate HTML for each field
+            const html = fields.map(field => `
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800">${field.name}</h3>
+                    <p class="text-sm text-gray-600"><strong>잔디 종류:</strong> ${field.type}</p>
+                    <p class="text-sm text-gray-600"><strong>조명 시설:</strong> ${field.lights}</p>
+                    <p class="text-sm text-gray-600"><strong>특이사항:</strong> ${field.notes}</p>
+                </div>
+            `).join('');
+
+            fieldItems.innerHTML = html;
+        }
+
+        // Add click event listeners to the buttons
+        regionButtons.forEach(button => {
+            button.addEventListener('click', (event) => {
+                // Get the region from the button's ID
+                const region = event.target.id.replace('-btn', '');
+                renderFields(region);
+            });
+        });
+    </script>
+</body>
+</html>
